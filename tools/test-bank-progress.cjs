@@ -44,6 +44,17 @@ data.attempts=[
 const daily=dailyPractice();
 if(daily.size!==2||daily.get('2026-11-08')?.fresh!==1||daily.get('2026-11-08')?.total!==1||daily.get('2026-11-09')?.total!==3||daily.get('2026-11-09')?.fresh!==1)throw Error('Daily history and Taipei midnight');
 home();if(!content.innerHTML.includes('每日練習紀錄')||!content.innerHTML.includes('練習 3 題 · 新題 1 題 · 重做 2 題'))throw Error('Daily progress missing from home');
+endRound();
+const dailyOther=bank.questions.find(q=>q.subject!==tracked.subject);
+data.attempts=[{id:tracked.id,time:'2026-11-09T01:00:00Z',correct:false},{id:tracked.id,time:'2026-11-09T02:00:00Z',correct:true},{id:dailyOther.id,time:'2026-11-09T03:00:00Z',correct:false}];
+const dailyReview=dailyPractice().get('2026-11-09');
+if(dailyReview.correct!==1||dailyReview.wrong!==2||dailyReview.subjects.get(tracked.subject).total!==2)throw Error('Daily accuracy by subject');
+startDailyMistakeRound('2026-11-09');
+if(data.activeRound.queue.length!==2||!data.activeRound.queue.includes(dailyOther.id))throw Error('Mixed daily mistakes');
+endRound();
+startDailyMistakeRound('2026-11-09',[...new Set(bank.questions.map(q=>q.subject))].indexOf(tracked.subject));
+if(data.activeRound.queue.length!==1||data.activeRound.queue[0]!==tracked.id)throw Error('Subject daily mistakes');
+endRound();
 const oldAttempt={id:tracked.id,time:'2026-11-09T02:00:00Z',correct:true,selected:0};
 const mobileAttempt={id:tracked.id,time:'2026-11-09T01:00:00Z',correct:false,selected:1};
 data.attempts=[oldAttempt];data.favorites=[tracked.id];data.notes={[tracked.id]:'網頁筆記'};

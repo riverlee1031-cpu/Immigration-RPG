@@ -131,15 +131,22 @@ function adaptiveQueue(qs){const last=latest(),unseen=shuffle(qs.filter(q=>!last
 function bankProgress(){const ids=new Set(bank.questions.map(q=>q.id)),seen=new Set(data.attempts.filter(a=>ids.has(a.id)).map(a=>a.id));return {seen,total:ids.size,done:seen.size,remaining:ids.size-seen.size}}
 const practiceDateFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'});
 function dailyPractice(){
-  const ids=new Set(bank.questions.map(q=>q.id));
+  const subjects=new Map(bank.questions.map(q=>[q.id,q.subject]));
   const days=new Map(),firstDay=new Map();
   for(const attempt of data.attempts){
-    if(!ids.has(attempt.id)||!attempt.time)continue;
+    const subject=subjects.get(attempt.id);
+    if(!subject||!attempt.time)continue;
     const time=new Date(attempt.time);
     if(!Number.isFinite(time.getTime()))continue;
     const date=practiceDateFormat.format(time);
-    if(!days.has(date))days.set(date,{total:0,fresh:0});
-    days.get(date).total++;
+    if(!days.has(date))days.set(date,{total:0,fresh:0,correct:0,wrong:0,subjects:new Map(),wrongIds:new Set()});
+    const day=days.get(date);
+    if(!day.subjects.has(subject))day.subjects.set(subject,{total:0,correct:0,wrong:0});
+    const stats=day.subjects.get(subject);
+    day.total++;
+    stats.total++;
+    if(attempt.correct===true){day.correct++;stats.correct++}
+    if(attempt.correct===false){day.wrong++;stats.wrong++;day.wrongIds.add(attempt.id)}
     if(!firstDay.has(attempt.id)||date<firstDay.get(attempt.id))firstDay.set(attempt.id,date);
   }
   for(const date of firstDay.values())days.get(date).fresh++;
@@ -148,10 +155,22 @@ function dailyPractice(){
 function dailyPracticeHtml(){
   const today=practiceDateFormat.format(new Date());
   const days=dailyPractice();
-  const current=days.get(today)??{total:0,fresh:0};
   const previous=[...days.keys()].filter(date=>date<today).sort().reverse();
-  const line=({total,fresh})=>`練習 ${total} 題 · 新題 ${fresh} 題 · 重做 ${total-fresh} 題`;
-  return `<section class="panel"><h2>每日練習紀錄</h2><p><strong>今日（${today}）${line(current)}</strong></p><p class="muted">依台灣時間統計，送出答案才計入。</p>${previous.length?`<details><summary>查看歷日紀錄</summary><ul>${previous.map(date=>`<li>${date} · ${line(days.get(date))}</li>`).join('')}</ul></details>`:''}</section>`;
+  const subjects=[...new Set(bank.questions.map(q=>q.subject))];
+  const renderDay=date=>{
+    const day=days.get(date);
+    const {total=0,fresh=0,correct=0,wrong=0}=day??{};
+    return `<p>練習 ${total} 題 · 新題 ${fresh} 題 · 重做 ${total-fresh} 題 · 答對 ${correct} 次 · 答錯 ${wrong} 次</p>
+      ${wrong?`<button class="primary" onclick="startDailyMistakeRound('${date}')">跨科重練當日錯題 · ${Math.min(day.wrongIds.size,10)} 題</button>`:''}
+      <div class="skills">${subjects.map((subject,index)=>{
+        const stats=day?.subjects.get(subject);
+        return `<div class="skill"><strong>${escapeHtml(subject)}</strong><p>練習 ${stats?.total??0} 題 · 答對 ${stats?.correct??0} 次 · 答錯 ${stats?.wrong??0} 次</p>
+          ${stats?.wrong?`<button onclick="startDailyMistakeRound('${date}',${index})">重練本科當日錯題</button>`:''}</div>`;
+      }).join('')}</div>`;
+  };
+  return `<section class="panel"><h2>每日練習紀錄</h2><h3>今日（${today}）</h3>${renderDay(today)}
+    <p class="muted">依台灣時間統計。送出一次算一次；當日答錯過的題目可重練，每輪最多 10 題。</p>
+    ${previous.length?`<details><summary>查看歷日紀錄</summary>${previous.map(date=>`<details><summary>${date} · 練習 ${days.get(date).total} 題</summary>${renderDay(date)}</details>`).join('')}</details>`:''}</section>`;
 }
 function bankProgressHtml(compact=false){const p=bankProgress();if(compact)return `<section class="panel bank-progress"><p><strong>全題庫已考 ${p.done} / ${p.total} 題</strong> · 尚未考 ${p.remaining} 題</p><p class="muted">每道題只計一次，送出答案即儲存。</p></section>`;const rate=p.total?Math.round(p.done/p.total*1000)/10:0;return `<section class="panel bank-progress"><h2>我的選擇題進度</h2><div class="stats"><div class="stat"><strong>${p.done} / ${p.total}</strong><span>已考不同題目</span></div><div class="stat"><strong>${p.remaining}</strong><span>尚未考過</span></div></div><div class="bar" role="progressbar" aria-label="全題庫已考進度" aria-valuemin="0" aria-valuemax="${p.total}" aria-valuenow="${p.done}"><div class="fill" style="width:${p.total?p.done/p.total*100:0}%"></div></div><p>已完成 ${rate}% · 送出答案才計入，重做同一題不重複累計。既有答題紀錄已自動納入。</p><button class="primary" onclick="startBankRound(${p.remaining===0})">${p.remaining?'智慧隨機練習 · 優先練完題庫':'全部考過了！隨機複習 10 題'}</button><p class="muted">從全部 ${p.total} 題抽選，包含三等、四等及舊制政策補充題；不受下方科目與年度篩選影響。每輪以 8～10 題未考題為主，最多穿插 2 題複習；答對題最多 1 題，錯題優先，近期考過的盡量避開。接近完成時可不足 10 題。作答會先儲存在本機，登入同一個帳號後可在手機與電腦自動同步。</p><div class="actions progress-backup"><button onclick="downloadBackup()">匯出進度</button><label class="filelabel">載入其他裝置的備份<input aria-label="載入其他裝置的備份" type="file" accept=".json" onchange="restore(event,true)"></label></div><p class="muted">手機先匯出，再於此載入。合併會保留本機作答並略過重複紀錄。</p><details><summary>查看各科已考題數</summary>${[...new Set(bank.questions.map(q=>q.subject))].map(s=>{const qs=bank.questions.filter(q=>q.subject===s);return `<p>${escapeHtml(s)}：${qs.filter(q=>p.seen.has(q.id)).length} / ${qs.length} 題</p>`}).join('')}</details></section>`}
 function startBankRound(review=false){ensureProgress();const p=bankProgress(),queue=adaptiveQueue(bank.questions);if(!queue.length){go('home');return}if(data.activeRound&&!confirm('要結束尚未完成的一輪，改開全題庫隨機練習嗎？'))return;if(data.activeRound)finishRound(false);data.activeRound={id:'bank-'+Date.now(),subject:p.remaining?'全題庫智慧練習':'全題庫隨機複習',queue:queue.map(q=>q.id),index:0,started:new Date().toISOString()};current=null;selected=null;revealed=false;save();go('quiz')}
@@ -182,11 +201,21 @@ function startMistakeRound(){
   const last=latest(),counts=questionAttemptCounts();
   const questions=bank.questions.filter(q=>(!reviewSubject||q.subject===reviewSubject)&&
     (reviewFilter==='frequent'?(counts.get(q.id)?.wrong??0)>=2:last.get(q.id)?.correct===false));
+  openMistakeRound(questions,reviewSubject);
+}
+function startDailyMistakeRound(date,index){
+  const day=dailyPractice().get(date);
+  if(!day)return;
+  const subject=[...new Set(bank.questions.map(q=>q.subject))][index];
+  const questions=bank.questions.filter(q=>day.wrongIds.has(q.id)&&(!subject||q.subject===subject));
+  openMistakeRound(questions,subject);
+}
+function openMistakeRound(questions,subject){
   if(!questions.length)return;
   if(data.activeRound&&!confirm('要結束目前這一輪，開始重練錯題嗎？'))return;
   if(data.activeRound)finishRound(false);
   const queue=adaptiveQueue(questions).map(q=>q.id);
-  data.activeRound={id:'mistakes-'+Date.now(),subject:reviewSubject||'全部科目',kind:'mistakes',queue,index:0,started:new Date().toISOString()};
+  data.activeRound={id:'mistakes-'+Date.now(),subject:subject||'全部科目',kind:'mistakes',queue,index:0,started:new Date().toISOString()};
   current=null;selected=null;revealed=false;save();go('quiz');
 }
 mistakes=function(){ensureProgress();const last=latest(),counts=questionAttemptCounts();

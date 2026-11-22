@@ -8,3 +8,15 @@ function questSidebar(){ensureProgress();const player=playerStats(),r=data.activ
 root=function(html){ensureProgress();html=html.replace('✅ 答對！','✅ 答對！ <span class="earned-xp">+12 EXP</span>').replace('❌ 答錯 官方答案','❌ 答錯 <span class="earned-xp">+4 EXP</span> 官方答案');plainRoot(`${subjectTabs()}<div class="quest-layout"><div class="quest-main">${html}</div>${questSidebar()}</div>`);document.body.dataset.view=tab;document.body.dataset.round=data.activeRound?'active':'idle';};
 home=function(){progressHome();const main=content.querySelector('.quest-main');if(main)for(const child of [...content.children])if(!child.classList.contains('subject-navigation')&&!child.classList.contains('quest-layout'))main.appendChild(child)};
 if(bank.questions.length)go(tab);
+
+let displayedQuestionId;
+const mobileRoot=root;
+root=function(html){
+  mobileRoot(html);
+  if(typeof window==='undefined'||!window.matchMedia('(max-width:700px)').matches)return;
+  const id=tab==='quiz'&&data.activeRound?current?.id:undefined;
+  if(id&&id!==displayedQuestionId){
+    requestAnimationFrame(()=>document.querySelector('.question-panel')?.scrollIntoView({block:'start'}));
+  }
+  displayedQuestionId=id;
+};

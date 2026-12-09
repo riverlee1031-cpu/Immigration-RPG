@@ -75,7 +75,19 @@ if(!forecast.complete||forecast.estimated.toFixed(1)!=='32.9'||forecast.subjects
 data.profile.writtenBaseline={'國文':40,'行政法':20,'移民執法與刑事法':10};
 const estimate=choiceForecastHtml();
 if(!estimate.includes('42.9 分')||!estimate.includes('7.1 分')||!estimate.includes('32.5／75'))throw Error('Written baseline simulation');
-`,ctx);ctx.document.querySelector=()=>({querySelector:()=>({})});
+`,ctx);vm.runInContext(`endRound();
+const shuffledQuestion=bank.questions.find(q=>q.acceptedAnswers.length===1&&!/選項|答案|以上皆|上述皆|[（(][A-DＡ-Ｄ][）)]/i.test(q.question+' '+q.choices.join(' ')));
+practice(shuffledQuestion.id);
+const order=choiceOrder(current);
+if(order.length!==4||new Set(order).size!==4||order.every((v,i)=>v===i))throw Error('Options not shuffled');
+const encoded=JSON.stringify(order);pick(current.acceptedAnswers[0]);quiz();
+if(JSON.stringify(choiceOrder(current))!==encoded)throw Error('Order changed while choosing');
+submitAnswer();if(!latest().get(current.id)?.correct||!content.innerHTML.includes('官方答案：'+choiceLetter(current,current.acceptedAnswers[0])))throw Error('Shuffled answer grading');
+if(JSON.stringify(data.attempts.at(-1).choiceOrder)!==encoded)throw Error('Order not preserved in attempt');
+endRound();practice(shuffledQuestion.id);
+if(JSON.stringify(choiceOrder(current))===encoded)throw Error('Repeated question order unchanged');
+endRound();`,ctx);
+ctx.document.querySelector=()=>({querySelector:()=>({})});
 content.contains=()=>false;
 vm.runInContext(fs.readFileSync(path.join(root,'sync.js'),'utf8').replace(/startCloudSync\(\);\s*$/,''),ctx);
 await vm.runInContext(`(async()=>{

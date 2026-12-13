@@ -26,9 +26,9 @@ for(const p of bank.papers){
  }
 }
 assert.deepEqual([...new Set(bank.papers.map(p=>p.rocYear))].sort((a,b)=>a-b),Array.from({length:15},(_,i)=>101+i));
-assert.equal(bank.questions.length,5325,'Complete selected 101–115 coverage');
+assert.equal(bank.questions.length,4625,'Selected current-subject 101–115 coverage');
 assert.equal(ids.size,bank.questions.length,'Every question belongs to a verified paper');
-assert.equal(bank.papers.length,189,'Complete official papers with multiple-choice sections');
-assert.equal(bank.questions.filter(q=>q.grade==='三等').length,2575);
-assert.equal(bank.questions.filter(q=>q.grade==='四等').length,2750);
+assert.equal(bank.papers.length,161,'Official papers retained for current subjects');
+assert.equal(bank.questions.filter(q=>q.grade==='三等').length,2225);
+assert.equal(bank.questions.filter(q=>q.grade==='四等').length,2400);
 console.log(`Verified ${bank.papers.length} official papers, ${bank.questions.length} questions, source files, grades, years and answer ranges.`);

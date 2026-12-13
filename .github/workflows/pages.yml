@@ -33,6 +33,7 @@ jobs:
           node tools/verify-explanations.cjs --require-complete
           node tools/test-explanations-integration.cjs
           node tools/test-bank-progress.cjs
+          node tools/test-retired-subjects.cjs
       - uses: actions/configure-pages@v5
       - name: Prepare website
         run: |

@@ -30,17 +30,19 @@ jobs:
           node --check theme.js
           node --check explanations.js
           node --check mock-exam.js
+          node --check mock-compact.js
           node tools/verify-bank.cjs
           node tools/verify-explanations.cjs --require-complete
           node tools/test-explanations-integration.cjs
           node tools/test-bank-progress.cjs
           node tools/test-retired-subjects.cjs
           node tools/test-mock-exam.cjs
+          node tools/test-mock-compact.cjs
       - uses: actions/configure-pages@v5
       - name: Prepare website
         run: |
           mkdir _site
-          cp index.html style.css pixel-theme.css app-v2.js practice.js theme.js explanations.js sync.js mock-exam.js mock-exam.css _site/
+          cp index.html style.css pixel-theme.css app-v2.js practice.js theme.js explanations.js sync.js mock-exam.js mock-compact.js mock-exam.css _site/
           cp -r assets _site/
           cp -r data _site/
           touch _site/.nojekyll

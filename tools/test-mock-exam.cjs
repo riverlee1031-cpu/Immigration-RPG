@@ -6,7 +6,7 @@ function context(){
   const content={innerHTML:'',querySelector:()=>null,insertAdjacentHTML(position,html){this.innerHTML=position==='afterbegin'?html+this.innerHTML:this.innerHTML+html}};
   const ctx=vm.createContext({console,__now:Date.parse('2026-12-17T01:00:00Z'),document:{querySelector:s=>s==='#content'?content:{textContent:''},querySelectorAll:()=>[]},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},fetch:async()=>({ok:true,json:async()=>bank}),confirm:()=>true,alert:()=>{}});
   vm.runInContext('const RealDate=Date;Date=class extends RealDate{constructor(...args){super(...(args.length?args:[__now]))}static now(){return __now}}',ctx);
-  for(const file of ['app-v2.js','practice.js','mock-exam.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx);
+  for(const file of ['app-v2.js','practice.js','mock-exam.js','mock-compact.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx);
   return ctx;
 }
 function run(ctx,source){return vm.runInContext(source,ctx)}

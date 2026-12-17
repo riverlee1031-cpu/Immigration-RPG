@@ -1,0 +1,40 @@
+nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+body[data-view="mock"] .subject-navigation,body[data-view="mock"] .quest-sidebar{display:none}
+body[data-view="mock"] .quest-layout{grid-template-columns:minmax(0,1fr)}
+.mock-entry{border-top:3px solid var(--gold)}
+.mock-stages{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0 20px}
+.mock-current{border-color:var(--gold);color:var(--gold)}
+.mock-timer{position:sticky;top:0;z-index:18;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px 16px;margin-bottom:12px}
+.mock-timer b{color:var(--gold);font-variant-numeric:tabular-nums;font-size:20px}
+.mock-timer small{flex-basis:100%}
+.mock-question{scroll-margin-top:110px}
+.mock-question .question{white-space:pre-wrap;overflow-wrap:anywhere}
+.mock-question .choice{width:100%;text-align:left}
+.mock-answer-actions{position:sticky;bottom:0;z-index:15;display:flex;gap:8px;background:var(--panel);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.mock-answer-actions button{flex:1;min-width:0;min-height:46px}
+.mock-answer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:12px}
+.mock-answer-grid button{min-height:44px;padding:8px 4px}
+.mock-table-wrap{max-width:100%;overflow-x:auto;margin:16px 0}
+.mock-table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.7}
+.mock-table caption{text-align:left;color:var(--muted);padding:8px 0}
+.mock-table th,.mock-table td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.mock-table td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mock-table th:first-child{min-width:115px}
+.mock-review-item{border-top:1px solid var(--line);padding:12px 0}
+.mock-review-item>summary{cursor:pointer;min-height:44px;line-height:1.7;color:var(--gold)}
+.mock-review-item>.reading-passage{white-space:pre-wrap}
+#mock-options{scroll-margin-top:150px}
+@media(max-width:700px){
+  nav button{font-size:12px;letter-spacing:0;min-width:0}
+  nav button:before{display:none}
+  .mock-timer{top:57px;padding:8px 12px;font-size:13px;gap:3px}
+  .mock-timer b{font-size:18px}
+  .mock-timer small{font-size:11px}
+  .mock-question{padding:12px 12px 0;scroll-margin-top:145px}
+  .mock-question .question{font-size:18px;line-height:1.7}
+  .mock-answer-actions button{font-size:14px;padding:10px 4px}
+  .mock-table{font-size:12px}
+  .mock-table th,.mock-table td{padding:10px 7px}
+  .mock-intro .controls label{display:block;width:100%}
+  .mock-intro .controls select{display:block;width:100%;max-width:100%;margin-top:6px}
+}
